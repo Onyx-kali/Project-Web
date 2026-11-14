@@ -16,6 +16,21 @@ const router = createRouter({
       component: HomeView,
     },
     {
+      path: '/shop/products',
+      name: 'shop',
+      component: HomeView,
+    },
+    {
+      path: '/shop/categories',
+      name: 'categories',
+      component: HomeView,
+    },
+    {
+      path: '/shop/deals',
+      name: 'deals',
+      component: HomeView,
+    },
+    {
       path: '/about',
       name: 'about',
       // route level code-splitting

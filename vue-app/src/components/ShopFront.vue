@@ -1,45 +1,79 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useProductStore } from '../stores/products'
 import './ShopFront.css'
 import novaLogo from '../assets/Leuchtendes NOVA-Orbit-Logo-Photoroom.png'
 
 type ThemeMode = 'quartz' | 'onyx' | 'bismuth'
 
+const route = useRoute()
+const router = useRouter()
+const productStore = useProductStore()
 const themeMode = ref<ThemeMode>('onyx')
+const searchOpen = ref(false)
+const searchTerm = ref('')
+const productName = ref('')
+const productPrice = ref<number | null>(null)
+const productCategory = ref('Elektronik')
+const productDiscount = ref(0)
 const themeModeLabels = {
   quartz: 'Quartz',
   onyx: 'Onyx',
   bismuth: 'Bismuth',
 }
 
-const categories = ['Neu', 'Sale', 'Elektronik', 'Mode', 'Home', 'Sport']
+const categories = ['Elektronik', 'Mode', 'Home', 'Sport']
+const categoryList = computed(() => [
+  ...new Set(productStore.products.map((product) => product.category)),
+])
+const pageTitle = computed(() => {
+  if (route.name === 'shop') return 'Alle Produkte'
+  if (route.name === 'categories') return 'Kategorien'
+  if (route.name === 'deals') return 'Aktuelle Deals'
+  return 'Beliebt'
+})
+const visibleProducts = computed(() => {
+  const search = searchTerm.value.trim().toLocaleLowerCase()
+  let products = productStore.products
 
-const featuredProducts = [
-  {
-    name: 'Wireless Headset',
-    price: '89,99 €',
-    tag: 'Top Seller',
+  if (route.name === 'deals') products = productStore.deals
+  if (route.name === 'categories' && typeof route.query.category === 'string') {
+    products = products.filter((product) => product.category === route.query.category)
+  }
+  if (route.name === 'home') products = products.slice(0, 4)
+
+  return search
+    ? products.filter((product) =>
+        `${product.name} ${product.category}`.toLocaleLowerCase().includes(search),
+      )
+    : products
+})
+
+function formatPrice(price: number) {
+  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(price)
+}
+
+function selectCategory(category: string) {
+  void router.push({ name: 'categories', query: { category } })
+}
+
+function addProduct() {
+  const name = productName.value.trim()
+  if (!name || productPrice.value === null || productPrice.value <= 0) return
+
+  productStore.addProduct({
+    name,
+    price: productPrice.value,
+    category: productCategory.value,
+    tag: productDiscount.value > 0 ? 'Deal' : 'Neu',
     accent: 'purple',
-  },
-  {
-    name: 'Minimal Lamp',
-    price: '49,99 €',
-    tag: 'Neu',
-    accent: 'gold',
-  },
-  {
-    name: 'Sneaker Pro',
-    price: '119,99 €',
-    tag: 'Popular',
-    accent: 'green',
-  },
-  {
-    name: 'Smart Watch',
-    price: '199,99 €',
-    tag: 'Bestseller',
-    accent: 'blue',
-  },
-]
+    discount: productDiscount.value,
+  })
+  productName.value = ''
+  productPrice.value = null
+  productDiscount.value = 0
+}
 </script>
 
 <template>
@@ -62,15 +96,30 @@ const featuredProducts = [
           <span class="brand-name">NOVA</span>
         </div>
 
-        <nav class="main-nav" aria-label="Main navigation">
-          <a href="#">Home</a>
-          <a href="#">Shop</a>
-          <a href="#">Categories</a>
-          <a href="#">Deals</a>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <RouterLink :to="{ name: 'home' }">Home</RouterLink>
+          <RouterLink :to="{ name: 'shop' }">Shop</RouterLink>
+          <RouterLink :to="{ name: 'categories' }">Categories</RouterLink>
+          <RouterLink :to="{ name: 'deals' }">Deals</RouterLink>
         </nav>
 
         <div class="top-actions">
-          <button class="ghost-btn">Suche</button>
+          <button
+            class="ghost-btn"
+            type="button"
+            :aria-expanded="searchOpen"
+            @click="searchOpen = !searchOpen"
+          >
+            Suche
+          </button>
+          <input
+            v-if="searchOpen"
+            v-model="searchTerm"
+            class="search-input"
+            type="search"
+            placeholder="Produkte suchen"
+            aria-label="Produkte suchen"
+          />
           <div class="theme-switcher" role="group" aria-label="Darstellung">
             <button
               class="theme-option"
@@ -100,7 +149,7 @@ const featuredProducts = [
               {{ themeModeLabels.bismuth }}
             </button>
           </div>
-          <button class="cart-btn">Warenkorb (3)</button>
+          <button class="cart-btn" type="button">Warenkorb ({{ productStore.cartCount }})</button>
         </div>
       </header>
 
@@ -113,8 +162,10 @@ const featuredProducts = [
           </p>
 
           <div class="hero-actions">
-            <button class="primary-btn">Jetzt shoppen</button>
-            <button class="secondary-btn">Mehr erfahren</button>
+            <RouterLink class="primary-btn" :to="{ name: 'shop' }">Jetzt shoppen</RouterLink>
+            <RouterLink class="secondary-btn" :to="{ name: 'categories' }">
+              Kategorien entdecken
+            </RouterLink>
           </div>
 
           <div class="hero-stats">
@@ -144,46 +195,122 @@ const featuredProducts = [
         </div>
       </section>
 
-      <section class="category-strip">
+      <section v-if="route.name === 'home' || route.name === 'categories'" class="category-strip">
         <div class="section-head">
-          <h2>Kategorien</h2>
+          <h2>{{ route.name === 'categories' ? 'Produkte nach Kategorie' : 'Kategorien' }}</h2>
         </div>
 
         <div class="category-list">
-          <button v-for="category in categories" :key="category" class="category-pill">
+          <button
+            v-for="category in categoryList"
+            :key="category"
+            class="category-pill"
+            type="button"
+            :aria-pressed="route.query.category === category"
+            @click="selectCategory(category)"
+          >
             {{ category }}
+          </button>
+          <button
+            v-if="route.query.category"
+            class="category-pill"
+            type="button"
+            @click="router.push({ name: 'categories' })"
+          >
+            Alle Kategorien
           </button>
         </div>
       </section>
 
       <section class="products-section">
         <div class="section-head split">
-          <h2>Beliebt</h2>
-          <a href="#">Alle ansehen</a>
+          <h2>{{ pageTitle }}</h2>
+          <RouterLink v-if="route.name === 'home'" :to="{ name: 'shop' }">
+            Alle ansehen
+          </RouterLink>
         </div>
 
+        <form v-if="route.name === 'shop'" class="product-form" @submit.prevent="addProduct">
+          <h3>Produkt hinzufügen</h3>
+          <label>
+            Name
+            <input v-model="productName" required maxlength="80" placeholder="Produktname" />
+          </label>
+          <label>
+            Preis (€)
+            <input
+              v-model.number="productPrice"
+              required
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="29,99"
+            />
+          </label>
+          <label>
+            Kategorie
+            <select v-model="productCategory">
+              <option v-for="category in categories" :key="category" :value="category">
+                {{ category }}
+              </option>
+            </select>
+          </label>
+          <label>
+            Rabatt (%)
+            <input v-model.number="productDiscount" type="number" min="0" max="90" />
+          </label>
+          <button class="primary-btn" type="submit">Produkt speichern</button>
+        </form>
+
+        <p v-if="productStore.persistenceError" class="storage-error" role="alert">
+          {{ productStore.persistenceError }}
+        </p>
         <div class="product-grid">
-          <article v-for="product in featuredProducts" :key="product.name" class="product-card">
+          <article v-for="product in visibleProducts" :key="product.id" class="product-card">
             <div class="product-image" :class="product.accent">
               <span class="product-badge">{{ product.tag }}</span>
+              <span v-if="product.discount > 0" class="discount-badge">
+                -{{ product.discount }}%
+              </span>
             </div>
             <div class="product-info">
               <h3>{{ product.name }}</h3>
+              <p class="product-category">{{ product.category }}</p>
               <div class="product-meta">
-                <span class="price">{{ product.price }}</span>
-                <button>In den Warenkorb</button>
+                <span class="price-stack">
+                  <del v-if="product.discount > 0" class="original-price">
+                    {{ formatPrice(product.price) }}
+                  </del>
+                  <span class="price">
+                    {{ formatPrice(product.price * (1 - product.discount / 100)) }}
+                  </span>
+                </span>
+                <button type="button" @click="productStore.addToCart()">
+                  In den Warenkorb
+                </button>
               </div>
+              <button
+                v-if="route.name === 'shop'"
+                class="remove-product"
+                type="button"
+                @click="productStore.removeProduct(product.id)"
+              >
+                Produkt entfernen
+              </button>
             </div>
           </article>
         </div>
+        <p v-if="visibleProducts.length === 0" class="empty-products">
+          Für diese Auswahl wurden keine Produkte gefunden.
+        </p>
       </section>
 
-      <section class="promo-banner">
+      <section v-if="route.name === 'home' || route.name === 'deals'" class="promo-banner">
         <div>
           <p>Limited Time Offer</p>
           <h3>Bis zu 30% Rabatt auf ausgewählte Artikel</h3>
         </div>
-        <button class="primary-btn">Jetzt sparen</button>
+        <RouterLink class="primary-btn" :to="{ name: 'deals' }">Jetzt sparen</RouterLink>
       </section>
     </div>
   </div>

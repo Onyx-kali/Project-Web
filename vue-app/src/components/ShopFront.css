@@ -34,8 +34,10 @@
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 18px;
   padding: 18px 22px;
 }
 
@@ -69,6 +71,7 @@
 
 .main-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 24px;
 }
 
@@ -78,9 +81,28 @@
   font-size: 0.96rem;
 }
 
+.main-nav a.router-link-active {
+  color: #4f46e5;
+  font-weight: 700;
+}
+
 .top-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
+}
+
+.search-input,
+.product-form input,
+.product-form select {
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  color: #111827;
+  background: #fff;
+  font: inherit;
 }
 
 .theme-switcher {
@@ -119,9 +141,13 @@ button {
 
 .cart-btn,
 .primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(135deg, #111827, #4f46e5);
   color: white;
   padding: 0.8rem 1.2rem;
+  text-decoration: none;
 }
 
 .hero {
@@ -275,6 +301,72 @@ button {
   font-weight: 600;
 }
 
+.category-pill[aria-pressed='true'] {
+  color: #fff;
+  background: #4f46e5;
+}
+
+.product-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #f3f4f6;
+}
+
+.product-form h3 {
+  width: 100%;
+  margin: 0;
+}
+
+.product-form label {
+  display: grid;
+  gap: 6px;
+  color: #4b5563;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.product-form input,
+.product-form select {
+  width: 150px;
+  box-sizing: border-box;
+}
+
+.product-category {
+  margin: -6px 0 12px;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.discount-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  color: #fff;
+  background: #dc2626;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.remove-product {
+  margin-top: 12px;
+  padding: 0.45rem 0.7rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  font-size: 0.8rem;
+}
+
+.storage-error,
+.empty-products {
+  color: #b91c1c;
+}
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -340,6 +432,16 @@ button {
 .price {
   font-size: 1.2rem;
   font-weight: 800;
+}
+
+.price-stack {
+  display: grid;
+  gap: 2px;
+}
+
+.original-price {
+  color: #6b7280;
+  font-size: 0.8rem;
 }
 
 .product-meta button {
@@ -416,6 +518,22 @@ button {
 .theme-onyx .secondary-btn {
   background: #283149;
   color: #e5e7eb;
+}
+
+.theme-onyx .search-input,
+.theme-onyx .product-form input,
+.theme-onyx .product-form select {
+  border-color: #394565;
+  color: #e5e7eb;
+  background: #1c2437;
+}
+
+.theme-onyx .product-form {
+  background: #202a40;
+}
+
+.theme-onyx .main-nav a.router-link-active {
+  color: #a5b4fc;
 }
 
 .theme-onyx .theme-switcher {
@@ -511,6 +629,27 @@ button {
 .theme-bismuth .secondary-btn {
   background: rgba(196, 186, 255, 0.14);
   color: #eeeaff;
+}
+
+.theme-bismuth .search-input,
+.theme-bismuth .product-form input,
+.theme-bismuth .product-form select {
+  border-color: rgba(196, 186, 255, 0.24);
+  color: #eeeaff;
+  background: #171331;
+}
+
+.theme-bismuth .product-form {
+  background: rgba(196, 186, 255, 0.1);
+}
+
+.theme-bismuth .product-form label,
+.theme-bismuth .product-category {
+  color: #c5c1d7;
+}
+
+.theme-bismuth .main-nav a.router-link-active {
+  color: #c4baff;
 }
 
 .theme-bismuth .cart-btn,
@@ -646,10 +785,6 @@ button {
   .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .main-nav {
-    display: none;
-  }
 }
 
 @media (max-width: 560px) {
@@ -659,6 +794,28 @@ button {
   .hero-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .main-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .top-actions,
+  .theme-switcher {
+    width: 100%;
+  }
+
+  .theme-switcher {
+    justify-content: space-between;
+  }
+
+  .product-form label,
+  .product-form input,
+  .product-form select,
+  .product-form .primary-btn {
+    width: 100%;
   }
 
   .product-grid {
