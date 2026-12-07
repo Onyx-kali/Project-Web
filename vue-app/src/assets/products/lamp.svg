@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Lampe">
+  <ellipse cx="100" cy="146" rx="46" ry="7" fill="#111827" opacity=".12"/>
+  <circle cx="100" cy="80" r="34" fill="#fff" opacity=".45"/>
+  <path d="M66 70 82 22h36l16 48z" fill="#1f2937"/>
+  <path d="M84 70h32" stroke="#fff" stroke-width="4" opacity=".4"/>
+  <rect x="96" y="70" width="8" height="58" fill="#374151"/>
+  <rect x="68" y="128" width="64" height="12" rx="6" fill="#1f2937"/>
+</svg>

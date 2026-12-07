@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Sneaker">
+  <ellipse cx="100" cy="132" rx="74" ry="8" fill="#111827" opacity=".12"/>
+  <path d="M30 116V70c0-8 8-12 14-8l18 12c8 6 18 6 26 0l14-10c22 10 48 22 66 28 8 3 12 9 12 16v8z" fill="#1f2937"/>
+  <path d="M26 112h158v10a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8z" fill="#fff" opacity=".85"/>
+  <path d="m96 74 8 10m6-16 8 10m6-6 8 10" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+</svg>

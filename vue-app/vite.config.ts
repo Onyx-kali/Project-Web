@@ -6,7 +6,8 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/Project-Web/',
+  // Relative base: works locally, on GitHub Pages and in any subfolder (hash routing).
+  base: './',
   plugins: [
     vue(),
     vueDevTools(),
