@@ -551,7 +551,7 @@ function confirmDelete() {
       <footer class="site-footer">
         <div>
           <h2>Urheber*innen</h2>
-          <p>Max Mustermann &amp; Erika Musterfrau</p>
+          <p>Joram Thieme, Oscar Siegfried &amp; Lennox Baum</p>
           <p class="footer-muted">Hochschule Harz – Web-Technologien WiSe 2026/27</p>
         </div>
         <div>
